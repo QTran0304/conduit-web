@@ -24,6 +24,21 @@ jobs:
 
     - name: Install Playwright Browsers
       run: bunx playwright install --with-deps chromium
+    - name: Check out the backend
+      uses: actions/checkout@v4
+      with:
+        repository: ${{ github.repository_owner }}/conduit-api
+        path: backend
+        submodules: true
+
+    - name: Start the backend
+      working-directory: backend
+      env:
+        JWT_SECRET: ci-secret
+      run: |
+        make setup
+        nohup bun run dev > backend.log 2>&1 &
+        for i in $(seq 1 30); do curl -sf http://localhost:3000/api/tags && break; sleep 2; done
 
     - name: Run Playwright tests
       run: bun run test:e2e
