@@ -39,11 +39,13 @@ jobs:
         make setup
         nohup bun run dev > backend.log 2>&1 &
         for i in $(seq 1 30); do curl -sf http://localhost:3000/api/tags && break; sleep 2; done
+          curl -s -X POST http://localhost:3000/api/users -H 'Content-Type: application/json' -d '{"user":{"username":"johndoe","email":"johndoe@example.com","password":"password123"}}'
 
     - name: Run Playwright tests
       run: bun run test:e2e
       env:
         CI: true
+        API_BASE: http://localhost:3000/api
 
     - name: Upload Playwright Report
       uses: actions/upload-artifact@v4
